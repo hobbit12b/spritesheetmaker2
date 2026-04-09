@@ -1,0 +1,874 @@
+<!DOCTYPE html><html lang="nl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MP4 naar Spritesheet</title>
+  <style>
+    :root {
+      --bg: #f4f7fb;
+      --card: #ffffff;
+      --ink: #142033;
+      --muted: #5f6f86;
+      --line: #d9e2ee;
+      --accent: #2563eb;
+      --accent-2: #1d4ed8;
+      --danger: #b42318;
+      --danger-bg: #fef3f2;
+      --ok-bg: #edf7ed;
+      --shadow: 0 10px 30px rgba(18, 32, 51, 0.08);
+      --radius: 20px;
+    }* { box-sizing: border-box; }
+body {
+  margin: 0;
+  font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  background: var(--bg);
+  color: var(--ink);
+}
+
+.page {
+  max-width: 1320px;
+  margin: 0 auto;
+  padding: 28px;
+}
+
+h1 {
+  margin: 0 0 10px;
+  font-size: clamp(2rem, 3vw, 2.8rem);
+  line-height: 1.05;
+}
+
+.lead {
+  margin: 0;
+  max-width: 900px;
+  color: var(--muted);
+  line-height: 1.6;
+}
+
+.grid {
+  display: grid;
+  gap: 24px;
+  margin-top: 28px;
+}
+
+.grid-top {
+  grid-template-columns: 420px 1fr;
+  align-items: start;
+}
+
+.grid-bottom {
+  grid-template-columns: 1fr 320px;
+  align-items: start;
+}
+
+.card {
+  background: var(--card);
+  border: 1px solid rgba(20, 32, 51, 0.06);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  overflow: hidden;
+}
+
+.card-header {
+  padding: 22px 22px 8px;
+}
+
+.card-header h2 {
+  margin: 0 0 6px;
+  font-size: 1.1rem;
+}
+
+.card-header p {
+  margin: 0;
+  color: var(--muted);
+  line-height: 1.5;
+  font-size: 0.95rem;
+}
+
+.card-content {
+  padding: 20px 22px 22px;
+}
+
+label {
+  display: block;
+  margin-bottom: 8px;
+  font-weight: 600;
+  font-size: 0.95rem;
+}
+
+input,
+select,
+button,
+textarea {
+  font: inherit;
+}
+
+input[type="number"],
+input[type="file"],
+select,
+textarea {
+  width: 100%;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: #fff;
+  color: var(--ink);
+}
+
+input[type="checkbox"] {
+  width: 18px;
+  height: 18px;
+  margin: 0;
+}
+
+.field-grid {
+  display: grid;
+  gap: 16px;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.field {
+  min-width: 0;
+}
+
+.meta {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 14px;
+}
+
+.meta-box,
+.stat-box,
+.hint-box {
+  border-radius: 16px;
+  padding: 14px;
+  background: #f7f9fc;
+}
+
+.meta-box small,
+.stat-box small {
+  color: var(--muted);
+  display: block;
+  margin-bottom: 6px;
+}
+
+.meta-box strong,
+.stat-box strong {
+  display: block;
+  word-break: break-word;
+}
+
+.toggle-group {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.button,
+button {
+  border: 0;
+  border-radius: 14px;
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 12px 16px;
+  text-decoration: none;
+  font-weight: 600;
+}
+
+.button.primary,
+button.primary {
+  background: var(--accent);
+  color: #fff;
+}
+
+.button.primary:hover,
+button.primary:hover {
+  background: var(--accent-2);
+}
+
+.button.secondary,
+button.secondary {
+  background: #fff;
+  border: 1px solid var(--line);
+  color: var(--ink);
+}
+
+.button.secondary.active,
+button.secondary.active {
+  background: var(--accent);
+  color: #fff;
+  border-color: var(--accent);
+}
+
+.button:disabled,
+button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.actions {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.inline-option {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 48px;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: #fff;
+}
+
+.stats {
+  display: grid;
+  gap: 12px;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin-top: 8px;
+}
+
+.preview-wrap {
+  border: 1px dashed var(--line);
+  border-radius: 18px;
+  background: #fff;
+  min-height: 340px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: auto;
+  padding: 18px;
+}
+
+.preview-wrap img {
+  max-width: 100%;
+  display: block;
+  border-radius: 12px;
+}
+
+.empty {
+  color: var(--muted);
+  text-align: center;
+  line-height: 1.6;
+}
+
+.error {
+  margin-top: 16px;
+  border: 1px solid #fecdca;
+  background: var(--danger-bg);
+  color: var(--danger);
+  border-radius: 16px;
+  padding: 14px;
+  line-height: 1.5;
+}
+
+.success {
+  margin-top: 16px;
+  border: 1px solid #b7dfba;
+  background: var(--ok-bg);
+  border-radius: 16px;
+  padding: 14px;
+  line-height: 1.5;
+}
+
+pre {
+  margin: 0;
+  white-space: pre-wrap;
+  word-break: break-word;
+  font-size: 0.82rem;
+  line-height: 1.55;
+}
+
+.small {
+  font-size: 0.86rem;
+  color: var(--muted);
+  line-height: 1.6;
+}
+
+.footer-note {
+  margin-top: 20px;
+  color: var(--muted);
+  font-size: 0.9rem;
+  line-height: 1.6;
+}
+
+video {
+  width: 100%;
+  border-radius: 16px;
+  background: #000;
+  border: 1px solid rgba(20, 32, 51, 0.08);
+}
+
+canvas { display: none; }
+
+@media (max-width: 1120px) {
+  .grid-top,
+  .grid-bottom,
+  .field-grid,
+  .stats {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+@media (max-width: 760px) {
+  .page { padding: 18px; }
+  .grid-top,
+  .grid-bottom,
+  .field-grid,
+  .meta,
+  .stats {
+    grid-template-columns: 1fr;
+  }
+}
+
+  </style>
+</head>
+<body>
+  <main class="page">
+    <header>
+      <h1>MP4 naar game-ready spritesheet</h1>
+      <p class="lead">
+        Upload een korte MP4, kies een vaste framegrootte, stel kolommen, padding en FPS in, en exporteer een spritesheet in een voorspelbare grid-layout plus JSON-manifest. Dit draait volledig lokaal in de browser en werkt goed op GitHub Pages.
+      </p>
+    </header><section class="grid grid-top">
+  <article class="card">
+    <div class="card-header">
+      <h2>Bronbestand</h2>
+      <p>Kies je video. Het bestand wordt niet geüpload naar een server.</p>
+    </div>
+    <div class="card-content">
+      <div class="field">
+        <label for="videoFile">MP4 uploaden</label>
+        <input id="videoFile" type="file" accept="video/mp4,video/webm,video/quicktime" />
+      </div>
+
+      <div id="videoBlock" style="display:none; margin-top:16px;">
+        <video id="video" controls playsinline crossorigin="anonymous"></video>
+        <div class="meta">
+          <div class="meta-box">
+            <small>Resolutie</small>
+            <strong id="metaResolution">-</strong>
+          </div>
+          <div class="meta-box">
+            <small>Duur</small>
+            <strong id="metaDuration">-</strong>
+          </div>
+          <div class="meta-box">
+            <small>Bestand</small>
+            <strong id="metaFilename">-</strong>
+          </div>
+        </div>
+      </div>
+    </div>
+  </article>
+
+  <article class="card">
+    <div class="card-header">
+      <h2>Instellingen</h2>
+      <p>Kies een vaste layout die straks goed werkt voor HTML5, Phaser, Godot of andere 2D-gameprojecten.</p>
+    </div>
+    <div class="card-content">
+      <div class="field-grid">
+        <div class="field">
+          <label for="fps">FPS</label>
+          <input id="fps" type="number" min="1" max="60" value="12" />
+        </div>
+        <div class="field">
+          <label for="maxFrames">Max frames</label>
+          <input id="maxFrames" type="number" min="1" max="300" value="40" />
+        </div>
+        <div class="field">
+          <label for="frameWidth">Frame breedte</label>
+          <input id="frameWidth" type="number" min="16" max="2048" step="16" value="256" />
+        </div>
+        <div class="field">
+          <label for="frameHeight">Frame hoogte</label>
+          <input id="frameHeight" type="number" min="16" max="2048" step="16" value="256" />
+        </div>
+        <div class="field">
+          <label for="columns">Kolommen</label>
+          <input id="columns" type="number" min="1" max="64" value="8" />
+        </div>
+        <div class="field">
+          <label for="padding">Padding</label>
+          <input id="padding" type="number" min="0" max="32" value="2" />
+        </div>
+        <div class="field">
+          <label for="startTime">Starttijd (s)</label>
+          <input id="startTime" type="number" min="0" step="0.01" value="0" />
+        </div>
+        <div class="field">
+          <label for="endTime">Eindtijd (s)</label>
+          <input id="endTime" type="number" min="0" step="0.01" value="0" />
+        </div>
+      </div>
+
+      <div class="grid" style="grid-template-columns:1fr 1fr; margin-top:20px;">
+        <div class="hint-box">
+          <label>Schaalmethode</label>
+          <div class="toggle-group">
+            <button id="fitContain" class="secondary active" type="button">Contain</button>
+            <button id="fitCover" class="secondary" type="button">Cover</button>
+          </div>
+          <p class="small">Contain houdt alles zichtbaar. Cover vult elk frame volledig, maar kan randen afsnijden.</p>
+        </div>
+
+        <div class="hint-box">
+          <label>Achtergrond</label>
+          <div class="toggle-group">
+            <button id="bgTransparent" class="secondary active" type="button">Transparant</button>
+            <button id="bgWhite" class="secondary" type="button">Wit</button>
+          </div>
+          <p class="small">Transparant is meestal het best voor games. Wit is vooral handig voor snelle controle.</p>
+        </div>
+      </div>
+
+      <div class="stats">
+        <div class="stat-box">
+          <small>Geschatte frames</small>
+          <strong id="statFrames">0</strong>
+        </div>
+        <div class="stat-box">
+          <small>Rijen</small>
+          <strong id="statRows">0</strong>
+        </div>
+        <div class="stat-box">
+          <small>Sheet breedte</small>
+          <strong id="statSheetWidth">0 px</strong>
+        </div>
+        <div class="stat-box">
+          <small>Sheet hoogte</small>
+          <strong id="statSheetHeight">0 px</strong>
+        </div>
+      </div>
+
+      <div class="actions" style="margin-top:20px;">
+        <button id="generateBtn" class="primary" type="button" disabled>Genereer spritesheet</button>
+        <button id="downloadPngBtn" class="secondary" type="button" disabled>Download PNG</button>
+        <button id="downloadJsonBtn" class="secondary" type="button" disabled>Download JSON</button>
+        <button id="downloadPromptBtn" class="secondary" type="button" disabled>Download prompt-info</button>
+      </div>
+
+      <div id="statusBox"></div>
+    </div>
+  </article>
+</section>
+
+<section class="grid grid-bottom">
+  <article class="card">
+    <div class="card-header">
+      <h2>Preview</h2>
+      <p>De spritesheet wordt opgebouwd als vaste grid-layout, van links naar rechts en van boven naar beneden.</p>
+    </div>
+    <div class="card-content">
+      <div class="preview-wrap" id="previewWrap">
+        <div class="empty">Nog geen spritesheet gegenereerd.</div>
+      </div>
+    </div>
+  </article>
+
+  <article class="card">
+    <div class="card-header">
+      <h2>Export-info</h2>
+      <p>Gebruik deze gegevens straks in je prompt als je een spel laat genereren.</p>
+    </div>
+    <div class="card-content">
+      <div class="hint-box">
+        <pre id="promptInfo">{
+
+"frameWidth": 256, "frameHeight": 256, "columns": 8, "rows": 5, "totalFrames": 40, "padding": 2, "order": "links-naar-rechts, boven-naar-beneden" }</pre> </div>
+
+<div class="hint-box" style="margin-top:16px;">
+        <strong>Praktische richtlijnen</strong>
+        <div class="footer-note">
+          Gebruik voor veel webgames 12 tot 16 fps. Framegroottes van 256×256 of 384×384 zijn meestal ruim genoeg. Padding van 2 tot 4 px voorkomt randartefacten. Een vaste grid werkt betrouwbaarder voor AI-gegenereerde gamecode dan willekeurige atlas-packing.
+        </div>
+      </div>
+    </div>
+  </article>
+</section>
+
+<p class="footer-note">
+  Publiceren op GitHub Pages: maak een repository, voeg dit bestand toe als <strong>index.html</strong> in de root, commit en push, zet daarna GitHub Pages aan op de branch. Omdat dit een statische browser-app is, is er geen backend nodig.
+</p>
+
+  </main><canvas id="sheetCanvas"></canvas>
+
+  <script>
+    const els = {
+      videoFile: document.getElementById('videoFile'),
+      videoBlock: document.getElementById('videoBlock'),
+      video: document.getElementById('video'),
+      metaResolution: document.getElementById('metaResolution'),
+      metaDuration: document.getElementById('metaDuration'),
+      metaFilename: document.getElementById('metaFilename'),
+      fps: document.getElementById('fps'),
+      maxFrames: document.getElementById('maxFrames'),
+      frameWidth: document.getElementById('frameWidth'),
+      frameHeight: document.getElementById('frameHeight'),
+      columns: document.getElementById('columns'),
+      padding: document.getElementById('padding'),
+      startTime: document.getElementById('startTime'),
+      endTime: document.getElementById('endTime'),
+      fitContain: document.getElementById('fitContain'),
+      fitCover: document.getElementById('fitCover'),
+      bgTransparent: document.getElementById('bgTransparent'),
+      bgWhite: document.getElementById('bgWhite'),
+      statFrames: document.getElementById('statFrames'),
+      statRows: document.getElementById('statRows'),
+      statSheetWidth: document.getElementById('statSheetWidth'),
+      statSheetHeight: document.getElementById('statSheetHeight'),
+      generateBtn: document.getElementById('generateBtn'),
+      downloadPngBtn: document.getElementById('downloadPngBtn'),
+      downloadJsonBtn: document.getElementById('downloadJsonBtn'),
+      downloadPromptBtn: document.getElementById('downloadPromptBtn'),
+      previewWrap: document.getElementById('previewWrap'),
+      statusBox: document.getElementById('statusBox'),
+      promptInfo: document.getElementById('promptInfo'),
+      sheetCanvas: document.getElementById('sheetCanvas')
+    };
+
+    const state = {
+      file: null,
+      fileUrl: '',
+      videoMeta: { width: 0, height: 0, duration: 0 },
+      fitMode: 'contain',
+      transparentBg: true,
+      resultBlob: null,
+      manifest: null,
+      previewUrl: '',
+      processing: false
+    };
+
+    function setStatus(type, message) {
+      if (!message) {
+        els.statusBox.innerHTML = '';
+        return;
+      }
+      const className = type === 'error' ? 'error' : 'success';
+      els.statusBox.innerHTML = `<div class="${className}">${message}</div>`;
+    }
+
+    function pad(num, size = 3) {
+      return String(num).padStart(size, '0');
+    }
+
+    function toInt(value, fallback = 0, min = 0) {
+      const n = Number(value);
+      if (!Number.isFinite(n)) return fallback;
+      return Math.max(min, n);
+    }
+
+    function toFloat(value, fallback = 0, min = 0) {
+      const n = Number(value);
+      if (!Number.isFinite(n)) return fallback;
+      return Math.max(min, n);
+    }
+
+    function downloadBlob(blob, filename) {
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1200);
+    }
+
+    function getSettings() {
+      const fps = toInt(els.fps.value, 12, 1);
+      const maxFrames = toInt(els.maxFrames.value, 40, 1);
+      const frameWidth = toInt(els.frameWidth.value, 256, 16);
+      const frameHeight = toInt(els.frameHeight.value, 256, 16);
+      const columns = toInt(els.columns.value, 8, 1);
+      const padding = toInt(els.padding.value, 2, 0);
+      const startTime = toFloat(els.startTime.value, 0, 0);
+      const endTime = toFloat(els.endTime.value, state.videoMeta.duration || 0, 0);
+      return { fps, maxFrames, frameWidth, frameHeight, columns, padding, startTime, endTime };
+    }
+
+    function getEstimatedFrames() {
+      const { fps, maxFrames, startTime, endTime } = getSettings();
+      const duration = Math.max(0, endTime - startTime);
+      const estimated = Math.floor(duration * fps);
+      return Math.min(maxFrames, Math.max(1, estimated || 1));
+    }
+
+    function updateStats() {
+      const { frameWidth, frameHeight, columns, padding } = getSettings();
+      const totalFrames = getEstimatedFrames();
+      const rows = Math.ceil(totalFrames / columns);
+      const sheetWidth = columns * frameWidth + Math.max(0, columns - 1) * padding;
+      const sheetHeight = rows * frameHeight + Math.max(0, rows - 1) * padding;
+
+      els.statFrames.textContent = String(totalFrames);
+      els.statRows.textContent = String(rows);
+      els.statSheetWidth.textContent = `${sheetWidth} px`;
+      els.statSheetHeight.textContent = `${sheetHeight} px`;
+
+      const promptObject = {
+        frameWidth,
+        frameHeight,
+        columns,
+        rows,
+        totalFrames,
+        padding,
+        order: 'links-naar-rechts, boven-naar-beneden'
+      };
+      els.promptInfo.textContent = JSON.stringify(promptObject, null, 2);
+    }
+
+    function setActiveButton(activeEl, group) {
+      group.forEach(el => el.classList.toggle('active', el === activeEl));
+    }
+
+    async function canvasToBlob(canvas, type = 'image/png') {
+      return new Promise((resolve, reject) => {
+        canvas.toBlob(blob => blob ? resolve(blob) : reject(new Error('PNG kon niet worden gemaakt.')), type);
+      });
+    }
+
+    async function seekVideo(time) {
+      return new Promise((resolve, reject) => {
+        const video = els.video;
+        const onSeeked = () => {
+          video.removeEventListener('seeked', onSeeked);
+          video.removeEventListener('error', onError);
+          resolve();
+        };
+        const onError = () => {
+          video.removeEventListener('seeked', onSeeked);
+          video.removeEventListener('error', onError);
+          reject(new Error('Fout bij het uitlezen van een frame uit de video.'));
+        };
+        video.addEventListener('seeked', onSeeked, { once: true });
+        video.addEventListener('error', onError, { once: true });
+        const maxTime = Math.max(0, (video.duration || 0) - 0.001);
+        video.currentTime = Math.min(Math.max(0, time), maxTime);
+      });
+    }
+
+    function drawFrame(ctx, video, x, y, frameWidth, frameHeight) {
+      if (!state.transparentBg) {
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(x, y, frameWidth, frameHeight);
+      } else {
+        ctx.clearRect(x, y, frameWidth, frameHeight);
+      }
+
+      const vw = video.videoWidth;
+      const vh = video.videoHeight;
+      if (!vw || !vh) return;
+
+      const containScale = Math.min(frameWidth / vw, frameHeight / vh);
+      const coverScale = Math.max(frameWidth / vw, frameHeight / vh);
+      const scale = state.fitMode === 'cover' ? coverScale : containScale;
+
+      const drawW = vw * scale;
+      const drawH = vh * scale;
+      const dx = x + (frameWidth - drawW) / 2;
+      const dy = y + (frameHeight - drawH) / 2;
+      ctx.drawImage(video, dx, dy, drawW, drawH);
+    }
+
+    async function generateSpritesheet() {
+      if (!state.file || state.processing) return;
+
+      const video = els.video;
+      const canvas = els.sheetCanvas;
+      const ctx = canvas.getContext('2d', { alpha: true });
+      const {
+        fps,
+        maxFrames,
+        frameWidth,
+        frameHeight,
+        columns,
+        padding,
+        startTime,
+        endTime
+      } = getSettings();
+
+      if (endTime <= startTime) {
+        setStatus('error', 'De eindtijd moet groter zijn dan de starttijd.');
+        return;
+      }
+
+      try {
+        state.processing = true;
+        els.generateBtn.disabled = true;
+        els.downloadPngBtn.disabled = true;
+        els.downloadJsonBtn.disabled = true;
+        els.downloadPromptBtn.disabled = true;
+        setStatus('success', 'Spritesheet wordt opgebouwd...');
+
+        const totalFrames = Math.min(maxFrames, Math.max(1, Math.floor((endTime - startTime) * fps) || 1));
+        const rows = Math.ceil(totalFrames / columns);
+        const sheetWidth = columns * frameWidth + Math.max(0, columns - 1) * padding;
+        const sheetHeight = rows * frameHeight + Math.max(0, rows - 1) * padding;
+
+        canvas.width = sheetWidth;
+        canvas.height = sheetHeight;
+        ctx.clearRect(0, 0, sheetWidth, sheetHeight);
+        ctx.imageSmoothingEnabled = true;
+
+        const duration = Math.max(0.001, endTime - startTime);
+        const step = totalFrames <= 1 ? 0 : duration / (totalFrames - 1);
+        const frames = [];
+
+        for (let i = 0; i < totalFrames; i++) {
+          const t = Math.min(endTime, startTime + i * step);
+          await seekVideo(t);
+
+          const col = i % columns;
+          const row = Math.floor(i / columns);
+          const x = col * (frameWidth + padding);
+          const y = row * (frameHeight + padding);
+
+          drawFrame(ctx, video, x, y, frameWidth, frameHeight);
+
+          frames.push({
+            index: i,
+            frame: { x, y, w: frameWidth, h: frameHeight },
+            sourceTime: Number(t.toFixed(4)),
+            filename: `frame_${pad(i)}.png`
+          });
+
+          setStatus('success', `Spritesheet wordt opgebouwd... ${i + 1} / ${totalFrames} frames`);
+        }
+
+        const blob = await canvasToBlob(canvas, 'image/png');
+        state.resultBlob = blob;
+
+        if (state.previewUrl) URL.revokeObjectURL(state.previewUrl);
+        state.previewUrl = URL.createObjectURL(blob);
+        els.previewWrap.innerHTML = `<img src="${state.previewUrl}" alt="Spritesheet preview">`;
+
+        state.manifest = {
+          sourceVideo: state.file.name,
+          settings: {
+            fps,
+            startTime,
+            endTime,
+            maxFrames,
+            exportedFrames: totalFrames,
+            frameWidth,
+            frameHeight,
+            columns,
+            rows,
+            padding,
+            fitMode: state.fitMode,
+            transparentBackground: state.transparentBg,
+            sheetWidth,
+            sheetHeight,
+            order: 'links-naar-rechts, boven-naar-beneden'
+          },
+          frames
+        };
+
+        els.downloadPngBtn.disabled = false;
+        els.downloadJsonBtn.disabled = false;
+        els.downloadPromptBtn.disabled = false;
+        setStatus('success', `Klaar. ${totalFrames} frames geëxporteerd naar een spritesheet van ${sheetWidth} × ${sheetHeight}px.`);
+      } catch (error) {
+        console.error(error);
+        setStatus('error', error.message || 'Er ging iets mis tijdens het genereren van de spritesheet.');
+      } finally {
+        state.processing = false;
+        els.generateBtn.disabled = !state.file;
+      }
+    }
+
+    els.videoFile.addEventListener('change', event => {
+      const file = event.target.files && event.target.files[0];
+      setStatus('', '');
+      if (!file) return;
+
+      state.file = file;
+      if (state.fileUrl) URL.revokeObjectURL(state.fileUrl);
+      state.fileUrl = URL.createObjectURL(file);
+      els.video.src = state.fileUrl;
+      els.videoBlock.style.display = 'block';
+      els.metaFilename.textContent = file.name;
+      els.generateBtn.disabled = false;
+      els.downloadPngBtn.disabled = true;
+      els.downloadJsonBtn.disabled = true;
+      els.downloadPromptBtn.disabled = true;
+      updateStats();
+    });
+
+    els.video.addEventListener('loadedmetadata', () => {
+      state.videoMeta = {
+        width: els.video.videoWidth || 0,
+        height: els.video.videoHeight || 0,
+        duration: els.video.duration || 0
+      };
+      els.metaResolution.textContent = `${state.videoMeta.width} × ${state.videoMeta.height}`;
+      els.metaDuration.textContent = `${state.videoMeta.duration.toFixed(2)} s`;
+      els.startTime.max = String(state.videoMeta.duration);
+      els.endTime.max = String(state.videoMeta.duration);
+      els.startTime.value = '0';
+      els.endTime.value = state.videoMeta.duration.toFixed(2);
+      updateStats();
+    });
+
+    [
+      els.fps,
+      els.maxFrames,
+      els.frameWidth,
+      els.frameHeight,
+      els.columns,
+      els.padding,
+      els.startTime,
+      els.endTime
+    ].forEach(el => el.addEventListener('input', updateStats));
+
+    els.fitContain.addEventListener('click', () => {
+      state.fitMode = 'contain';
+      setActiveButton(els.fitContain, [els.fitContain, els.fitCover]);
+    });
+
+    els.fitCover.addEventListener('click', () => {
+      state.fitMode = 'cover';
+      setActiveButton(els.fitCover, [els.fitContain, els.fitCover]);
+    });
+
+    els.bgTransparent.addEventListener('click', () => {
+      state.transparentBg = true;
+      setActiveButton(els.bgTransparent, [els.bgTransparent, els.bgWhite]);
+    });
+
+    els.bgWhite.addEventListener('click', () => {
+      state.transparentBg = false;
+      setActiveButton(els.bgWhite, [els.bgTransparent, els.bgWhite]);
+    });
+
+    els.generateBtn.addEventListener('click', generateSpritesheet);
+
+    els.downloadPngBtn.addEventListener('click', () => {
+      if (!state.resultBlob) return;
+      downloadBlob(state.resultBlob, 'spritesheet.png');
+    });
+
+    els.downloadJsonBtn.addEventListener('click', () => {
+      if (!state.manifest) return;
+      const blob = new Blob([JSON.stringify(state.manifest, null, 2)], { type: 'application/json' });
+      downloadBlob(blob, 'spritesheet-manifest.json');
+    });
+
+    els.downloadPromptBtn.addEventListener('click', () => {
+      const blob = new Blob([els.promptInfo.textContent], { type: 'application/json' });
+      downloadBlob(blob, 'prompt-info.json');
+    });
+
+    updateStats();
+  </script></body>
+</html>
